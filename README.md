@@ -11,7 +11,7 @@ Next.js storefront for Uganda. SWR refreshes the catalog and manages the browser
 
 ## Accounts and administration
 
-Set `NEXT_PUBLIC_SUPABASE_URL` and `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` before building. Enable Supabase email/password auth with confirmation, configure the site URL, and allow both the local and deployed `/account` URLs for confirmation and recovery links.
+Set `NEXT_PUBLIC_SUPABASE_URL` and `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` before building. Enable Supabase email/password auth with confirmation. In **Authentication → URL Configuration**, set Site URL to `https://kidsstore-three.vercel.app` and add `https://kidsstore-three.vercel.app/account` and `http://localhost:3000/account` to Redirect URLs. Signup confirmation opens the deployed account page even when registration starts locally. Password recovery returns to the requesting site. Keep `{{ .ConfirmationURL }}` in the confirmation email template.
 
 1. Create a customer account at `/account` and confirm the email. Guest checkout remains available. Only orders placed while signed in appear in that customer's history.
 2. From a trusted terminal run `npm run admin:grant` and enter the verified email. Only grant access to store operators. The first signup is **not** automatically an admin.

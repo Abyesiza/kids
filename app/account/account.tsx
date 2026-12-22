@@ -35,12 +35,11 @@ export default function Account({ admin = false }: { admin?: boolean }) {
     const form = new FormData(event.currentTarget);
     const email = String(form.get('email')).trim(),
       password = String(form.get('password'));
-    const redirectTo = `${location.origin}/account`;
     setBusy(true);
     notify('');
     try {
       if (mode === 'Reset password') {
-        const { error } = await auth.resetPasswordForEmail(email, { redirectTo });
+        const { error } = await auth.resetPasswordForEmail(email, { redirectTo: `${location.origin}/account` });
         if (error) throw error;
         notify('Check your inbox for the password reset link.');
       } else if (mode === 'Set password') {
@@ -52,7 +51,7 @@ export default function Account({ admin = false }: { admin?: boolean }) {
         const { error, data } = await auth.signUp({
           email,
           password,
-          options: { emailRedirectTo: redirectTo },
+          options: { emailRedirectTo: 'https://kidsstore-three.vercel.app/account' },
         });
         if (error) throw error;
         if (!data.session) notify('Check your email to confirm your account, then sign in.');
