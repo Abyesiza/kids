@@ -1,0 +1,119 @@
+.account {
+  max-width: 960px;
+  padding-bottom: 60px;
+  overflow-wrap: anywhere;
+}
+.account-top {
+  padding: 28px 0;
+  margin-bottom: 36px;
+  border-bottom: 1px solid var(--edge);
+  gap: 14px;
+  flex-wrap: wrap;
+}
+.account-top .logo {
+  margin-right: auto;
+}
+.account .heading {
+  flex-wrap: wrap;
+  gap: 12px;
+}
+.account p {
+  margin: 16px 0;
+  line-height: 1.6;
+}
+.account .sheet {
+  border: 1px solid var(--edge);
+  padding: clamp(18px, 3vw, 32px);
+  margin: 18px 0;
+  background: white;
+  border-radius: 22px;
+}
+.account .auth-form {
+  max-width: 430px;
+  margin: 8vh auto;
+  display: grid;
+  gap: 12px;
+}
+.auth-form small {
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+}
+.account .fields {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 245px), 1fr));
+  gap: 10px;
+}
+.account label {
+  font-weight: 650;
+}
+.account select,
+.account textarea {
+  display: block;
+  border: 1px solid var(--edge);
+  border-radius: 16px;
+  font: inherit;
+  margin-top: 8px;
+  width: 100%;
+  padding: 12px;
+}
+.account textarea {
+  min-height: 85px;
+}
+.account input[type='checkbox'] {
+  display: inline;
+  width: auto;
+  margin: 0 8px 0 0;
+  accent-color: var(--ink);
+}
+.account .row img {
+  object-fit: contain;
+}
+.account .row .badge {
+  margin-left: auto;
+}
+.account .badge {
+  padding: 6px 12px;
+  border-radius: 30px;
+  background: #e4dcff;
+  text-transform: capitalize;
+  font-size: 14px;
+}
+.account article select {
+  width: auto;
+}
+.account .primary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 15px;
+  min-height: 46px;
+}
+.account [role='status'] {
+  position: sticky;
+  top: 8px;
+  background: #ffecaf;
+  border-radius: 12px;
+  padding: 14px;
+  z-index: 3;
+}
+.account .savebar {
+  position: sticky;
+  bottom: 6px;
+  box-shadow: 0 5px 25px #19181612;
+  padding: 12px 18px;
+}
+.account button:hover:not(.primary):not([aria-pressed]) {
+  text-decoration: underline;
+}
+@media (max-width: 540px) {
+  .account .row {
+    font-size: 14px;
+    gap: 6px;
+  }
+  .account .badge {
+    padding: 5px 8px;
+  }
+  .account .primary {
+    padding: 0 15px;
+  }
+}
