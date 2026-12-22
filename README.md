@@ -19,6 +19,7 @@ Set `NEXT_PUBLIC_SUPABASE_URL` and `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` before
 
 ## Operations
 
+- Overview: delivered sales are all-time order totals including delivery fees, not a payment reconciliation. Pending orders await confirmation. Stock alerts include published items with five or fewer units, including sold-out items. Select a metric to open the corresponding filtered records.
 - Products: add, edit or archive listings. Use direct HTTPS photo URLs or bundled public image paths. Stock is shared across sizes. The [sample catalog](lib/catalog.mts) is only used for initial seeding.
 - Store settings: manage categories, banners, delivery fees, contacts and WhatsApp numbers. Use comma-separated international numbers with `+`. The first is used for chat and optional order-reference handoff. No automatic messages are sent.
 - Orders: update delivery status. Checkout deducts inventory; cancellation restores it. Delivered and cancelled orders are final.

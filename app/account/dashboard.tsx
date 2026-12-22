@@ -1,5 +1,17 @@
 import { useState, type FormEvent } from 'react';
 import Image from 'next/image';
+import {
+  ArrowUpRight,
+  Boxes,
+  ChevronRight,
+  LayoutDashboard,
+  Package,
+  Plus,
+  RefreshCw,
+  Settings2,
+  ShoppingBag,
+  Wallet,
+} from 'lucide-react';
 import useSWR from 'swr';
 import {
   money,
@@ -11,6 +23,7 @@ import {
   type Order,
 } from '@/lib/catalog.mts';
 import { privateRequest } from '@/lib/browser';
+import './dashboard.css';
 
 type Save = (payload: object) => Promise<boolean>;
 const split = (value: string) =>
@@ -25,10 +38,12 @@ export function Orders({ orders, save, busy }: { orders: Order[]; save?: Save; b
     <article key={order.id} className="sheet">
       <div className="heading">
         <strong>{money(order.total)}</strong>
-        <span className="badge">{order.status}</span>
+        <span className="badge" data-state={order.status}>
+          {order.status}
+        </span>
       </div>
       <p>
-        {new Date(order.createdAt).toLocaleDateString('en-UG')} · {order.id}
+        {new Date(order.createdAt).toLocaleDateString('en-UG', { timeZone: 'Africa/Kampala' })} · {order.id}
       </p>
       {order.items.map((item, i) => (
         <div key={i} className="heading">
@@ -38,6 +53,10 @@ export function Orders({ orders, save, busy }: { orders: Order[]; save?: Save; b
           {money(item.quantity * item.price)}
         </div>
       ))}
+      <div className="heading">
+        <span>Delivery</span>
+        {money(order.total - order.items.reduce((sum, item) => sum + item.price * item.quantity, 0))}
+      </div>
       <p>
         {order.name} · <a href={`tel:${order.phone}`}>{order.phone}</a>
         <br />
@@ -73,6 +92,49 @@ export function Orders({ orders, save, busy }: { orders: Order[]; save?: Save; b
       )}
     </article>
   ));
+}
+
+function PhotoField({ initial = '' }: { initial?: string }) {
+  const [url, setUrl] = useState(initial);
+  const [failed, setFailed] = useState('');
+  const valid =
+    /^\/[a-z0-9_-]+\.(webp|jpg|png)$/i.test(url) ||
+    (/^https:\/\/[^/\s]+\/[^\s]+$/.test(url) && URL.canParse(url));
+  return (
+    <div className="photo-field">
+      <div className="photo-sample">
+        {valid && failed !== url ? (
+          <Image
+            key={url}
+            unoptimized
+            width={98}
+            height={98}
+            src={url}
+            alt="Product preview"
+            onError={() => setFailed(url)}
+          />
+        ) : (
+          <Package />
+        )}
+      </div>
+      <label>
+        Photo URL
+        <input
+          required
+          name="image"
+          placeholder="https://images.unsplash.com/…"
+          defaultValue={initial}
+          onChange={(e) => {
+            setFailed('');
+            setUrl(e.target.value.trim());
+          }}
+        />
+        {url && (!valid || failed === url) && (
+          <small role="alert">Preview unavailable. Check the image link.</small>
+        )}
+      </label>
+    </div>
+  );
 }
 
 function ProductForm({
@@ -141,15 +203,7 @@ function ProductForm({
           <input name="sizes" defaultValue={product?.sizes.join(', ')} />
         </label>
       </div>
-      <label>
-        Photo URL
-        <input
-          required
-          name="image"
-          placeholder="https://images.unsplash.com/…"
-          defaultValue={product?.image}
-        />
-      </label>
+      <PhotoField initial={product?.image} />
       <label>
         Description
         <textarea required name="detail" defaultValue={product?.detail} />
@@ -369,13 +423,149 @@ function StoreForm({ store, save, busy }: { store: Store; save: Save; busy: bool
   );
 }
 
+const sections = {
+  Overview: LayoutDashboard,
+  Products: Boxes,
+  Orders: ShoppingBag,
+  'Store settings': Settings2,
+};
+type Section = keyof typeof sections;
+type AdminData = Store & { orders: Order[] };
+const stockLimit = 5;
+function availability(p: Product) {
+  if (!p.active) return 'Archived';
+  if (!p.stock) return 'Sold out';
+  return p.stock <= stockLimit ? 'Low stock' : 'In stock';
+}
+function needsStock(p: Product) {
+  return p.active && p.stock <= stockLimit;
+}
+function ProductRow({ product: p, onClick }: { product: Product; onClick: () => void }) {
+  return (
+    <button className="item-row" onClick={onClick}>
+      <Image unoptimized width={52} height={52} alt="" src={p.image} />
+      <span>
+        <strong>{p.name}</strong>
+        <small>{p.category}</small>
+      </span>
+      <span className="item-price">{money(p.price)}</span>
+      <span className="badge" data-state={availability(p)}>
+        {availability(p)} · {p.stock}
+      </span>
+      <ChevronRight size={17} />
+    </button>
+  );
+}
+
+function Overview({
+  data,
+  go,
+  edit,
+}: {
+  data: AdminData;
+  go: (section: Section, filter?: string, query?: string) => void;
+  edit: (product: Product) => void;
+}) {
+  const delivered = data.orders.filter((o) => o.status === 'delivered');
+  const pending = data.orders.filter((o) => o.status === 'pending').length;
+  const alerts = data.products.filter(needsStock).sort((a, b) => a.stock - b.stock);
+  const metrics = [
+    {
+      label: 'Delivered sales',
+      value: money(delivered.reduce((total, o) => total + o.total, 0)),
+      caption: 'Including delivery fees',
+      icon: Wallet,
+      action: () => go('Orders', 'delivered'),
+    },
+    {
+      label: 'All orders',
+      value: data.orders.length,
+      caption: `${delivered.length} delivered`,
+      icon: ShoppingBag,
+      action: () => go('Orders'),
+    },
+    {
+      label: 'Pending orders',
+      value: pending,
+      caption: 'Awaiting confirmation',
+      icon: Package,
+      action: () => go('Orders', 'pending'),
+    },
+    {
+      label: 'Stock alerts',
+      value: alerts.length,
+      caption: `${stockLimit} units or fewer`,
+      icon: Boxes,
+      action: () => go('Products', 'Stock alerts'),
+    },
+  ];
+  return (
+    <>
+      <div className="metrics">
+        {metrics.map(({ label, value, caption, icon: Icon, action }) => (
+          <button key={label} onClick={action}>
+            <span>
+              <Icon size={19} />
+              {label}
+              <ArrowUpRight size={16} />
+            </span>
+            <strong>{value}</strong>
+            <small>{caption}</small>
+          </button>
+        ))}
+      </div>
+      <div className="admin-panel">
+        <div className="panel-title">
+          <h3>Recent orders</h3>
+          <button onClick={() => go('Orders')}>
+            View all <ArrowUpRight size={16} />
+          </button>
+        </div>
+        {data.orders.length === 0 && (
+          <p className="empty">New orders will appear here when customers check out.</p>
+        )}
+        {data.orders.slice(0, 5).map((order) => (
+          <button className="order-row" key={order.id} onClick={() => go('Orders', '', order.id)}>
+            <span>
+              <strong>{order.name}</strong>
+              <small>
+                #{order.id.slice(0, 8)} ·{' '}
+                {new Date(order.createdAt).toLocaleDateString('en-UG', { timeZone: 'Africa/Kampala' })}
+              </small>
+            </span>
+            <span>{money(order.total)}</span>
+            <span className="badge" data-state={order.status}>
+              {order.status}
+            </span>
+            <ChevronRight size={17} />
+          </button>
+        ))}
+      </div>
+      <div className="admin-panel">
+        <div className="panel-title">
+          <h3>Stock alerts</h3>
+          <button onClick={() => go('Products', 'Stock alerts')}>
+            Review stock <ArrowUpRight size={16} />
+          </button>
+        </div>
+        {!alerts.length && <p className="empty">No published products need restocking.</p>}
+        {alerts.slice(0, 5).map((p) => (
+          <ProductRow key={p.id} product={p} onClick={() => edit(p)} />
+        ))}
+      </div>
+    </>
+  );
+}
+
 export default function Dashboard({ user }: { user: string }) {
-  const { data, error, mutate } = useSWR<Store & { orders: Order[] }>(
+  const { data, error, mutate, isValidating } = useSWR<AdminData>(
     ['admin', user],
     () => privateRequest('/api/admin'),
     { shouldRetryOnError: false, revalidateOnFocus: false }
   );
-  const [tab, setTab] = useState('Products');
+  const [tab, setTab] = useState<Section>('Overview');
+  const [filter, setFilter] = useState('');
+  const [category, setCategory] = useState('');
   const [editing, edit] = useState<Product | null>();
   const [busy, setBusy] = useState(false);
   const [message, notify] = useState('');
@@ -395,99 +585,151 @@ export default function Dashboard({ user }: { user: string }) {
       setBusy(false);
     }
   };
-  if (error) return <p role="alert">{error.message}</p>;
-  if (!data) return <p>Loading dashboard…</p>;
-  const match = (value: string) => value.toLowerCase().includes(query.toLowerCase().trim());
-  return (
-    <>
-      <div className="heading">
-        <h2>Store admin</h2>
-        <button
-          disabled={busy}
-          onClick={() => {
-            edit(undefined);
-            notify('');
-            void mutate();
-          }}>
-          Refresh
+  function go(section: Section, selection = '', term = '') {
+    setTab(section);
+    setFilter(selection);
+    setCategory('');
+    search(term);
+    edit(undefined);
+    notify('');
+    window.scrollTo(0, 0);
+  }
+  function openProduct(product: Product | null) {
+    if (tab !== 'Products') go('Products');
+    notify('');
+    edit(product);
+    window.scrollTo(0, 0);
+  }
+  if (error)
+    return (
+      <div className="sheet">
+        <p role="alert">{error.message}</p>
+        <button className="primary" disabled={isValidating} onClick={() => void mutate()}>
+          Retry
         </button>
       </div>
-      <div className="filters">
-        {['Products', 'Orders', 'Store settings'].map((name) => (
-          <button
-            key={name}
-            aria-pressed={tab === name}
-            disabled={busy}
-            onClick={() => {
-              setTab(name);
-              edit(undefined);
-              notify('');
-              search('');
-            }}>
-            {name}
-          </button>
-        ))}
-      </div>
-      {message && <p role="status">{message}</p>}
-      {tab !== 'Store settings' && editing === undefined && (
-        <input
-          type="search"
-          aria-label={`Search ${tab}`}
-          placeholder={`Search ${tab.toLowerCase()}`}
-          value={query}
-          onChange={(e) => search(e.target.value)}
-        />
-      )}
-      {tab === 'Orders' && (
-        <Orders
-          orders={data.orders.filter((o) => match(`${o.name} ${o.id} ${o.phone} ${o.status}`))}
-          save={save}
-          busy={busy}
-        />
-      )}
-      {tab === 'Store settings' && <StoreForm key={data.revision} store={data} save={save} busy={busy} />}
-      {tab === 'Products' &&
-        (editing !== undefined ? (
-          <ProductForm
-            product={editing ?? undefined}
-            categories={data.settings.categories}
-            save={save}
-            close={() => edit(undefined)}
-            busy={busy}
-          />
-        ) : (
-          <>
+    );
+  if (!data) return <p>Loading dashboard…</p>;
+  const match = (value: string) => value.toLowerCase().includes(query.toLowerCase().trim());
+  const orders = data.orders.filter(
+    (o) =>
+      (!filter || o.status === filter) &&
+      match(`${o.name} ${o.id} ${o.phone} ${o.status} ${o.items.map((i) => i.name ?? i.id).join(' ')}`)
+  );
+  const products = data.products.filter(
+    (p) =>
+      match(`${p.name} ${p.category}`) &&
+      (!category || p.category === category) &&
+      (!filter || (filter === 'Stock alerts' ? needsStock(p) : filter === availability(p)))
+  );
+  const listing = tab === 'Products' && editing === undefined;
+  const results = listing ? products.length : orders.length;
+  return (
+    <div className="dashboard">
+      <aside aria-label="Admin sections">
+        <small>Store admin</small>
+        {(Object.keys(sections) as Section[]).map((name) => {
+          const Icon = sections[name];
+          return (
+            <button key={name} aria-pressed={tab === name} disabled={busy} onClick={() => go(name)}>
+              <Icon size={19} />
+              {name}
+            </button>
+          );
+        })}
+      </aside>
+      <section className="admin-content">
+        <div className="admin-title">
+          <h2>{tab}</h2>
+          {editing === undefined && tab !== 'Store settings' && (
             <button
-              className="primary"
+              className="refresh"
+              aria-label="Refresh dashboard"
+              disabled={busy || isValidating}
               onClick={() => {
                 notify('');
-                edit(null);
+                void mutate();
               }}>
-              + Add product
+              <RefreshCw size={17} />
             </button>
-            {data.products
-              .filter((p) => match(p.name + ' ' + p.category))
-              .map((p) => (
-                <button
-                  className="row"
-                  key={p.id}
-                  onClick={() => {
-                    notify('');
-                    edit(p);
-                  }}>
-                  <Image unoptimized width={58} height={58} alt="" src={p.image} />
-                  <span>
-                    {p.name}
-                    <br />
-                    <small>
-                      {p.category} · {money(p.price)}
-                    </small>
-                  </span>
-                  <span className="badge">{p.active ? `${p.stock} left` : 'Archived'}</span> Edit
-                </button>
-              ))}
+          )}
+          {(tab === 'Overview' || listing) && (
+            <button className="primary" disabled={busy} onClick={() => openProduct(null)}>
+              <Plus size={18} /> Add product
+            </button>
+          )}
+        </div>
+        {message && <p role="status">{message}</p>}
+        {tab === 'Overview' && <Overview data={data} go={go} edit={openProduct} />}
+        {(tab === 'Orders' || listing) && (
+          <>
+            <div className="toolbar">
+              <input
+                type="search"
+                aria-label={`Search ${tab}`}
+                placeholder={listing ? 'Search by name or category' : 'Customer, phone, product or order ID'}
+                value={query}
+                onChange={(e) => search(e.target.value)}
+              />
+              {listing && (
+                <select
+                  aria-label="Category filter"
+                  value={category}
+                  onChange={(e) => setCategory(e.target.value)}>
+                  <option value="">All categories</option>
+                  {data.settings.categories.map((c) => (
+                    <option key={c.name}>{c.name}</option>
+                  ))}
+                </select>
+              )}
+              <select
+                aria-label={listing ? 'Stock filter' : 'Delivery filter'}
+                value={filter}
+                onChange={(e) => setFilter(e.target.value)}>
+                <option value="">{listing ? 'All inventory' : 'All statuses'}</option>
+                {(listing ? ['Stock alerts', 'Low stock', 'Sold out', 'In stock', 'Archived'] : statuses).map(
+                  (s) => (
+                    <option value={s} key={s}>
+                      {s[0].toUpperCase() + s.slice(1)}
+                    </option>
+                  )
+                )}
+              </select>
+            </div>
+            <div className="result-count">
+              {results} {tab.toLowerCase()}
+              {(query || filter || category) && <button onClick={() => go(tab)}>Clear filters</button>}
+            </div>
+            {!results && (
+              <p className="empty admin-panel">
+                {query || filter || category
+                  ? 'No matching records. Try clearing the filters.'
+                  : `No ${tab.toLowerCase()} yet.`}
+              </p>
+            )}
           </>
-        ))}
-    </>
+        )}
+        {tab === 'Orders' && !!orders.length && <Orders orders={orders} save={save} busy={busy} />}
+        {tab === 'Store settings' && <StoreForm key={data.revision} store={data} save={save} busy={busy} />}
+        {tab === 'Products' &&
+          (editing !== undefined ? (
+            <ProductForm
+              product={editing ?? undefined}
+              categories={data.settings.categories}
+              save={save}
+              close={() => edit(undefined)}
+              busy={busy}
+            />
+          ) : (
+            !!products.length && (
+              <div className="admin-panel">
+                {products.map((p) => (
+                  <ProductRow key={p.id} product={p} onClick={() => openProduct(p)} />
+                ))}
+              </div>
+            )
+          ))}
+      </section>
+    </div>
   );
 }

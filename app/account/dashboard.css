@@ -1,0 +1,355 @@
+.account.admin-account {
+  width: min(94%, 1440px);
+  max-width: none;
+}
+.admin-account .account-top {
+  margin-bottom: 28px;
+}
+.dashboard {
+  display: grid;
+  grid-template-columns: 210px minmax(0, 1fr);
+  gap: clamp(22px, 3vw, 56px);
+  align-items: start;
+}
+.dashboard aside {
+  display: grid;
+  gap: 6px;
+  position: sticky;
+  top: 22px;
+}
+.dashboard aside small {
+  font-size: 11px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: #676661;
+  padding: 14px 16px;
+  font-weight: 740;
+}
+.dashboard aside button {
+  padding: 14px 16px;
+  justify-content: start;
+  gap: 12px;
+  border-radius: 14px;
+  font-weight: 620;
+}
+.dashboard aside button:hover,
+.dashboard .refresh:hover {
+  background: #f4f3ef;
+}
+.dashboard aside button[aria-pressed='true'] {
+  background: var(--ink);
+  color: white;
+}
+.admin-title,
+.panel-title,
+.result-count,
+.metrics button > span,
+.photo-field,
+.toolbar {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.admin-title {
+  margin: 4px 0 26px;
+}
+.admin-title h2 {
+  margin-right: auto;
+  font-size: clamp(30px, 3vw, 44px);
+}
+.dashboard .refresh {
+  border: 1px solid var(--edge);
+  border-radius: 50%;
+  width: 44px;
+  height: 44px;
+}
+.dashboard .metrics {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 14px;
+}
+.metrics button {
+  padding: clamp(16px, 1.5vw, 26px);
+  border-radius: 20px;
+  display: grid;
+  justify-content: stretch;
+  text-align: left;
+  gap: 8px;
+  align-content: start;
+  background: #e5dcff;
+}
+.metrics button:nth-child(2) {
+  background: #d8edff;
+}
+.metrics button:nth-child(3) {
+  background: #ffedb4;
+}
+.metrics button:nth-child(4) {
+  background: #ffdfd1;
+}
+.metrics button > span {
+  gap: 7px;
+  font-size: 14px;
+  font-weight: 650;
+  letter-spacing: -0.02em;
+}
+.metrics button svg:last-child {
+  margin-left: auto;
+}
+.metrics button strong {
+  font-size: clamp(23px, 2vw, 36px);
+  letter-spacing: -0.06em;
+  margin-top: 18px;
+  line-height: 1.1;
+}
+.metrics button small {
+  font-size: 13px;
+  letter-spacing: 0;
+  color: #494845;
+}
+.dashboard .metrics button:hover:not(:disabled) {
+  transform: translateY(-3px);
+  text-decoration: none;
+}
+.admin-panel {
+  margin-top: 22px;
+  border-radius: 20px;
+  border: 1px solid var(--edge);
+  background: white;
+  overflow: hidden;
+}
+.panel-title {
+  padding: 20px 24px;
+  justify-content: space-between;
+}
+.panel-title h3 {
+  margin: 0;
+  font-size: 21px;
+}
+.panel-title button,
+.result-count button {
+  font-size: 14px;
+  font-weight: 640;
+}
+.dashboard .empty {
+  padding: 32px 20px;
+  text-align: center;
+  margin: 0;
+  color: #6a6964;
+  border-top: 1px solid var(--edge);
+}
+.dashboard .item-row,
+.dashboard .order-row {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) minmax(120px, 24%) minmax(120px, 18%) 18px;
+  width: 100%;
+  text-align: left;
+  padding: 14px 24px;
+  gap: 14px;
+}
+.dashboard .order-row {
+  grid-template-columns: minmax(0, 1fr) minmax(120px, 24%) minmax(120px, 18%) 18px;
+}
+.admin-panel > * + * {
+  border-top: 1px solid var(--edge);
+}
+.dashboard .item-row:hover:not(:disabled),
+.dashboard .order-row:hover:not(:disabled) {
+  text-decoration: none;
+  background: #faf9f5;
+}
+.dashboard .item-row img,
+.photo-sample {
+  background: #f6f5f0;
+  border-radius: 12px;
+  object-fit: contain;
+}
+.dashboard .admin-panel small {
+  display: block;
+  color: #656462;
+  margin-top: 4px;
+}
+.dashboard .badge {
+  justify-self: start;
+  white-space: nowrap;
+  font-size: 13px;
+  background: #eeede9;
+  letter-spacing: -0.015em;
+}
+.badge[data-state='In stock'],
+.badge[data-state='delivered'] {
+  background: #d2f3e1;
+  color: #14543b;
+}
+.badge[data-state='Sold out'],
+.badge[data-state='cancelled'] {
+  background: #ffddd9;
+  color: #97251d;
+}
+.badge[data-state='Low stock'],
+.badge[data-state='pending'] {
+  background: #ffedb4;
+  color: #795100;
+}
+.badge[data-state='confirmed'],
+.badge[data-state='dispatched'] {
+  background: #e5dcff;
+  color: #4b3285;
+}
+.dashboard .toolbar {
+  flex-wrap: wrap;
+}
+.dashboard .toolbar input,
+.dashboard .toolbar select {
+  width: auto;
+  flex: 1 1 145px;
+  min-width: 0;
+  margin: 0;
+  background: white;
+  min-height: 46px;
+  padding: 10px 15px;
+  border-radius: 15px;
+  font-size: 15px;
+}
+.dashboard .toolbar input {
+  flex: 3 1 260px;
+}
+.result-count {
+  justify-content: space-between;
+  margin: 18px 0;
+  color: #625f5b;
+  font-size: 14px;
+}
+.photo-field {
+  gap: 20px;
+  margin: 10px 0 24px;
+}
+.photo-field label {
+  flex: 1;
+  min-width: 0;
+  margin: 0;
+}
+.photo-field input {
+  margin-bottom: 0;
+}
+.photo-sample {
+  width: 98px;
+  height: 98px;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+}
+.photo-sample img {
+  object-fit: contain;
+}
+@media (max-width: 1150px) {
+  .dashboard .metrics {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@media (max-width: 940px) {
+  .dashboard {
+    display: block;
+  }
+  .dashboard aside {
+    position: static;
+    display: flex;
+    flex-wrap: wrap;
+    margin-bottom: 25px;
+  }
+  .dashboard aside button {
+    flex: 1;
+    white-space: nowrap;
+    padding: 12px;
+    justify-content: center;
+    gap: 7px;
+    font-size: 14px;
+  }
+  .dashboard aside small {
+    display: none;
+  }
+}
+@media (max-width: 650px) {
+  .admin-account .account-top {
+    margin-bottom: 16px;
+    font-size: 14px;
+  }
+  .dashboard aside {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+  }
+  .dashboard aside button {
+    justify-content: flex-start;
+  }
+  .dashboard .metrics {
+    gap: 10px;
+  }
+  .metrics button {
+    border-radius: 15px;
+    padding: 14px;
+  }
+  .metrics button svg:last-child {
+    display: none;
+  }
+  .metrics button > span {
+    font-size: 13px;
+  }
+  .metrics button small {
+    font-size: 12px;
+  }
+  .dashboard .admin-title {
+    gap: 7px;
+    flex-wrap: wrap;
+  }
+  .dashboard .admin-title .primary {
+    font-size: 14px;
+    padding: 0 12px;
+    min-height: 40px;
+  }
+  .dashboard .refresh {
+    width: 40px;
+    height: 40px;
+  }
+  .dashboard .item-row,
+  .dashboard .order-row {
+    grid-template-columns: 46px minmax(0, 1fr) auto;
+    gap: 6px 10px;
+    padding: 14px;
+    font-size: 14px;
+  }
+  .dashboard .order-row {
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+  .dashboard .item-row img {
+    width: 46px;
+    height: 46px;
+    grid-row: 1/3;
+  }
+  .dashboard .item-row svg,
+  .dashboard .order-row svg {
+    display: none;
+  }
+  .dashboard .admin-panel .badge {
+    grid-column: 2/-1;
+    font-size: 12px;
+  }
+  .dashboard .order-row .badge {
+    grid-column: 1/-1;
+  }
+  .panel-title {
+    padding: 18px 14px;
+  }
+  .panel-title h3 {
+    font-size: 19px;
+  }
+  .panel-title button {
+    font-size: 13px;
+  }
+  .dashboard .toolbar input {
+    flex-basis: 100%;
+  }
+  .dashboard .toolbar select {
+    flex-basis: 120px;
+    font-size: 14px;
+  }
+}

@@ -39,7 +39,9 @@ export default function Account({ admin = false }: { admin?: boolean }) {
     notify('');
     try {
       if (mode === 'Reset password') {
-        const { error } = await auth.resetPasswordForEmail(email, { redirectTo: `${location.origin}/account` });
+        const { error } = await auth.resetPasswordForEmail(email, {
+          redirectTo: `${location.origin}/account`,
+        });
         if (error) throw error;
         notify('Check your inbox for the password reset link.');
       } else if (mode === 'Set password') {
@@ -66,7 +68,7 @@ export default function Account({ admin = false }: { admin?: boolean }) {
     }
   }
   return (
-    <main className="account wrap">
+    <main className={`account wrap ${admin && session ? 'admin-account' : ''}`}>
       <div className="heading account-top">
         <Link href="/" className="logo">
           kidsnami
